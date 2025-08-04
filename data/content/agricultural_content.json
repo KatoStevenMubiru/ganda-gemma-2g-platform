@@ -1,0 +1,100 @@
+{
+  "quick_topics": {
+    "1": {
+      "title": "Emmere z'amakungula",
+      "summary": "Kiseera kya kukungula: Ddobo mu mwezi gwa 8-9, Kasooli mu mwezi gwa 6-7 n'omwa 12-1. Weekuume emmere mulungi mu bibojjo ebikalu. Ggyamu obunnyogovu bwonna nga tonnafuuka.",
+      "details": "Harvest timing varies by crop and season. Maize is ready when kernels are hard and dry. Beans when pods rattle. Store in clean, dry containers with tight lids. Use ash or lime to prevent weevils."
+    },
+    "2": {
+      "title": "Obulwadde bw'ebimera",
+      "summary": "Ebimera nga birina amabala, okuwotoka oba okufua: Kozesa eddagala ly'ebimera. Simbula ebimera ebilamu okuva ku ebifuuse. Fukirira amazzi ag'omwanvu ku maguwa.",
+      "details": "Common plant diseases include leaf spots, wilting, and root rot. Remove affected plants immediately. Spray with fungicide or neem oil. Ensure good drainage and air circulation."
+    },
+    "3": {
+      "title": "Ebiragalalagala n'eddagala",
+      "summary": "Ebiwuka nga biggyamu: Kozesa eddagala ly'ebiwuka oba amavuta ga neem. Simbula mu kiseera ekituufu. Kozesa engalorira ez'obutonde nga akabenje n'obumuli.",
+      "details": "For pest control, use integrated pest management. Spray pesticides in evening to protect bees. Use natural deterrents like marigold flowers. Check plants weekly for early detection."
+    },
+    "4": {
+      "title": "Embeera y'obudde",
+      "summary": "Enkuba ezissooka: March-May. Enkuba ezokubiri: Sep-Nov. Mu kiseera ky'ekyeya: fukirira amazzi, simbula ebimera ebikwata amaka mangi.",
+      "details": "Uganda has two rainy seasons. First rains March-May for main crops. Second rains Sep-Nov for shorter season crops. Dry seasons require irrigation and drought-resistant varieties."
+    },
+    "5": {
+      "title": "Bbeeyi z'ebyamaguzi",
+      "summary": "Bbeeyi za leero: Ddobo 2,500 UGX/kg, Kasooli 1,800 UGX/kg, Nakati 3,200 UGX/kg. Gubiza emmere y'omutindo gwa waggulu okufuna bbeeyi ennungi.",
+      "details": "Market prices fluctuate based on supply and demand. Quality produce fetches better prices. Consider value addition like processing. Form farmer groups for better negotiation power."
+    }
+  },
+  
+  "common_crops": {
+    "ddobo": {
+      "name_luganda": "Ddobo",
+      "name_english": "Maize/Corn",
+      "planting_months": [3, 4, 9, 10],
+      "harvest_months": [8, 9, 1, 2],
+      "spacing": "75cm x 25cm",
+      "fertilizer": "DAP at planting, Urea at 4 weeks",
+      "common_diseases": ["leaf blight", "stalk borer", "fall armyworm"],
+      "storage_tips": "Dry to 13% moisture, store in sealed containers"
+    },
+    "kasooli": {
+      "name_luganda": "Kasooli",
+      "name_english": "Beans",
+      "planting_months": [3, 4, 9, 10],
+      "harvest_months": [6, 7, 12, 1],
+      "spacing": "30cm x 10cm",
+      "fertilizer": "DAP at planting, minimal nitrogen needed",
+      "common_diseases": ["bean rust", "anthracnose", "bean fly"],
+      "storage_tips": "Dry thoroughly, use airtight containers with ash"
+    },
+    "nakati": {
+      "name_luganda": "Nakati",
+      "name_english": "Vegetables",
+      "planting_months": [2, 3, 8, 9, 11, 12],
+      "harvest_months": [4, 5, 10, 11, 1, 2],
+      "spacing": "20cm x 15cm",
+      "fertilizer": "Compost or manure, NPK fertilizer",
+      "common_diseases": ["downy mildew", "aphids", "cutworms"],
+      "storage_tips": "Harvest fresh, consume quickly or preserve by drying"
+    }
+  },
+  
+  "seasonal_calendar": {
+    "march": {
+      "activities": ["Land preparation", "First season planting", "Weeding previous crops"],
+      "crops_to_plant": ["Maize", "Beans", "Vegetables"],
+      "weather": "Start of first rains"
+    },
+    "april": {
+      "activities": ["Continue planting", "Apply fertilizer", "Pest monitoring"],
+      "crops_to_plant": ["Late maize", "Beans", "Sweet potatoes"],
+      "weather": "Peak of first rains"
+    },
+    "may": {
+      "activities": ["Weeding", "Top dressing", "Disease control"],
+      "crops_to_plant": ["Vegetables", "Late beans"],
+      "weather": "End of first rains"
+    },
+    "june": {
+      "activities": ["Harvesting beans", "Land preparation", "Storage preparation"],
+      "crops_to_harvest": ["First season beans", "Early vegetables"],
+      "weather": "Start of dry season"
+    }
+  },
+  
+  "emergency_responses": {
+    "drought": {
+      "luganda": "Mu kiseera ky'ekyeya: Fukirira amazzi, simbula ebimera ebikwata amaka mangi, weekuume amazzi mu bitundu.",
+      "english": "During drought: Conserve water, plant drought-resistant crops, use mulching to retain moisture."
+    },
+    "floods": {
+      "luganda": "Mu kiseera kya mazzi amangi: Kola emigala gy'amazzi, simbula ku bisozi, weekuume emmere nga tennafuna.",
+      "english": "During floods: Create drainage channels, plant on ridges, harvest crops early if possible."
+    },
+    "pests": {
+      "luganda": "Ebiwuka nga byeyongeddemu: Kozesa eddagala ly'ebiwuka amangu, simbula ebimera ebifuuse, raba abaliraanwa.",
+      "english": "Pest outbreak: Apply pesticides immediately, remove affected plants, coordinate with neighbors."
+    }
+  }
+}
