@@ -67,6 +67,156 @@ python main.py
 
 The application will start on `http://localhost:5000`
 
+## Ollama and Ganda-Gemma Model Setup
+
+### Enhanced, Repeatable Guide to Downloading and Setting Up the Ganda-Gemma Model
+
+Based on successful implementation steps, this guide provides detailed, self-contained instructions for setting up the Ganda-Gemma model with Ollama. This version includes clear explanations, prerequisites, troubleshooting tips, and exact commands for easy copy-paste. It's structured for repeatability—e.g., if you need to do this on another machine or after a reset.
+
+**Key Features**:
+- **Structure**: Numbered sub-steps, prerequisites, and verification checks.
+- **Explanations**: Why it works, what to expect, and how to handle errors.
+- **Safety**: Emphasize token security and backups.
+- **Flexibility**: Options for quantized models (smaller size) and resuming downloads.
+- **Assumptions**: You're on macOS (Homebrew), with a virtual env (`venv`), and ~5GB+ free space (F32 model is 4GB; check with `df -h ~`).
+
+#### Prerequisites
+- **Hugging Face Account**: Logged in at huggingface.co with access to the private repo (CraneAILabs/ganda-gemma-1b-GGUF). If not, request from teammate.
+- **Token**: Use your "gandagemma" token: `hf_YOUR_TOKEN_HERE` (store in a secure place like a password manager; regenerate if compromised).
+- **Tools Installed**: `huggingface-cli` (via `pip install huggingface_hub`), Ollama (via `brew install ollama`).
+- **Disk Space**: At least 5GB free in `~/Downloads` (model + copies). Check: `df -h ~`—free up if <5Gi (e.g., `rm -rf ~/Downloads/old-files`).
+- **Virtual Env**: Activated with `source venv/bin/activate`.
+- **Backup**: Before starting, back up any existing models/downloads.
+
+If prerequisites fail, stop and fix (e.g., `pip install huggingface_hub`).
+
+#### Step 1: Set Up Authentication with Hugging Face Token
+**Why**: HF requires a token for private/gated repos. This step logs you in once, saving the token securely.
+
+1. Set the token as an environment variable (temporary; for security):
+   ```bash
+   export HUGGINGFACE_HUB_TOKEN="hf_YOUR_TOKEN_HERE"
+   ```
+
+2. Authenticate using the CLI (non-interactive to avoid input issues):
+   ```bash
+   source venv/bin/activate
+   huggingface-cli login --token hf_YOUR_TOKEN_HERE --add-to-git-credential
+   ```
+
+   - **Expected Output**: "Token saved to ~/.cache/huggingface/token" or similar. May warn about deprecation—ignore if login succeeds.
+   - **Verification**: Run `huggingface-cli whoami`—should show your username (KatoStevenMubiru).
+   - **Troubleshooting**: If "error: unrecognized arguments", use `hf auth login --token ...` (newer alias). If token invalid, regenerate with read permissions for gated repos.
+
+3. Persist for future sessions (optional): Add `export HUGGINGFACE_HUB_TOKEN=...` to `~/.zshrc` or `~/.bash_profile`, then `source ~/.zshrc`.
+
+#### Step 2: Verify Repository Access
+**Why**: Confirms token works and repo/files exist before downloading (avoids wasting time/bandwidth).
+
+1. Query repo metadata:
+   ```bash
+   curl -H "Authorization: Bearer hf_YOUR_TOKEN_HERE" "https://huggingface.co/api/models/CraneAILabs/ganda-gemma-1b-GGUF"
+   ```
+
+   - **Expected Output**: JSON with model details, including files like "F32/ganda-gemma-1b-f32.gguf".
+   - **Troubleshooting**: If 401 (unauthorized), check token permissions or repo access (teammate grant). If 404, confirm slug (case-sensitive: CraneAILabs, not craneailabs).
+
+#### Step 3: Download the Model
+**Why**: Gets the GGUF file locally. F32 is full precision (accurate but large ~4GB); use Q4_K_M (~1GB, quantized but good quality) if space low.
+
+1. Create download directory (if not exists):
+   ```bash
+   mkdir -p ~/Downloads/ganda-gemma-model
+   ```
+
+2. Download F32 variant:
+   ```bash
+   source venv/bin/activate
+   huggingface-cli download CraneAILabs/ganda-gemma-1b-GGUF F32/ganda-gemma-1b-f32.gguf --local-dir ~/Downloads/ganda-gemma-model
+   ```
+
+   - **Expected Output**: Progress bar; resumes if interrupted (e.g., "resume from 4006076608/4006076608").
+   - **Alternative for Smaller Model** (if space error): Replace with `Q4_K_M/ganda-gemma-1b-q4_k_m.gguf` (adjust Modelfile in Step 4 accordingly).
+   - **Troubleshooting**: If interrupted, re-run—it resumes. If "no space left", free space (e.g., `diskutil apfs resizeContainer disk1 0` on macOS for more space). If 401, redo auth.
+
+3. Verify download:
+   ```bash
+   ls -lh ~/Downloads/ganda-gemma-model/F32/ganda-gemma-1b-f32.gguf
+   ```
+   - Expected: File ~4GB.
+
+#### Step 4: Import Model into Ollama
+**Why**: Ollama needs a Modelfile to wrap the GGUF for running/inference.
+
+1. Create Modelfile in the download dir:
+   ```bash
+   cd ~/Downloads/ganda-gemma-model
+   cat <<EOF > Modelfile
+FROM ./F32/ganda-gemma-1b-f32.gguf
+TEMPLATE """{{ bos_token }}
+{%- if messages[0]['role'] == 'system' -%}
+    {%- if messages[0]['content'] is string -%}
+        {%- set first_user_prefix = messages[0]['content'] + '\n\n' -%}
+    {%- else -%}
+        {%- set first_user_prefix = messages[0]['content'][0]['text'] + '\n\n' -%}
+    {%- endif -%}
+    {%- set loop_messages = messages[1:] -%}
+{%- else -%}
+    {%- set loop_messages = messages -%}
+    {%- set first_user_prefix = "" -%}
+{%- endif -%}
+{{ first_user_prefix }}
+{%- for message in loop_messages -%}
+    {%- if message['role'] == 'user' -%}
+        {%- set content = 'Human: ' + message['content'] -%}
+    {%- elif message['role'] == 'assistant' -%}
+        {%- set content = 'AI: ' + message['content'] + eos_token -%}
+    {%- endif -%}
+    {{ content }}
+{%- endfor -%}
+{%- if add_generation_prompt -%}
+    AI:
+{%- endif -%}"""
+PARAMETER temperature 0.7
+PARAMETER top_p 0.9
+PARAMETER top_k 50
+PARAMETER stop "Human:"
+PARAMETER stop "AI:"
+PARAMETER stop "<|endoftext|>"
+EOF
+   ```
+
+   - **Explanation**: This is a basic template for Gemma (handles chat format, parameters for generation quality). Adjust if your model needs custom (e.g., for Luganda bias).
+
+2. Create Ollama model:
+   ```bash
+   ollama create ganda-gemma -f Modelfile
+   ```
+
+   - **Expected Output**: Copies components; may take minutes if large.
+   - **Troubleshooting**: If "out of space", use smaller quant or free space. If copy fails, ensure GGUF file is valid (check with `file ganda-gemma-1b-f32.gguf`—should be "GGUF model").
+
+3. Verify:
+   ```bash
+   ollama list  # Shows "ganda-gemma:latest"
+   ```
+
+#### Step 5: Test and Integrate
+1. Run model:
+   ```bash
+   ollama run ganda-gemma "Emmere ki ezirungi okusimba mu Luganda?"
+   ```
+
+2. Update `.env` for platform:
+   ```
+   GANDA_GEMMA_URL=http://localhost:11434/api/generate
+   GANDA_GEMMA_API_KEY=""
+   ```
+
+3. Restart/test app as before.
+
+This guide is now foolproof—repeat anytime by copying commands. If space errors recur, prioritize Q4_K_M.
+
 ## Configuration
 
 ### Environment Variables
@@ -82,9 +232,9 @@ AT_SHORTCODE=*123*456#
 # For production, use:
 # AT_API_KEY=atsk_5118c5c1d7f49b8f9a5fb7aa79857eb41e1c508d782e79f0b8d90f21a55352708eafc272
 
-# Ganda-Gemma AI Configuration
-GANDA_GEMMA_URL=https://your-ganda-gemma-api.com/generate
-GANDA_GEMMA_API_KEY=your_ganda_gemma_api_key
+# Ganda-Gemma AI Configuration (using Ollama)
+GANDA_GEMMA_URL=http://localhost:11434/api/generate
+GANDA_GEMMA_API_KEY=""
 
 # Database Configuration
 REDIS_URL=redis://localhost:6379
