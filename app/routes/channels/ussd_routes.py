@@ -2,7 +2,12 @@ from flask import Blueprint, request, jsonify, current_app
 from app.handlers.ussd_handler import USSDHandler
 
 ussd_bp = Blueprint('ussd', __name__)
-ussd_handler = USSDHandler()
+
+def get_ussd_handler():
+    """Get USSD handler with current app context"""
+    if not hasattr(current_app, '_ussd_handler'):
+        current_app._ussd_handler = USSDHandler()
+    return current_app._ussd_handler
 
 @ussd_bp.route('/', methods=['POST'])
 def handle_ussd():
@@ -31,7 +36,7 @@ def handle_ussd():
         current_app.logger.info(f"USSD Request - Session: {session_id}, Phone: {phone_number}, Text: '{text}', Service: {service_code}")
         
         # Process USSD request
-        response = ussd_handler.handle_request(session_id, phone_number, text)
+        response = get_ussd_handler().handle_request(session_id, phone_number, text)
         
         # Log response
         current_app.logger.info(f"USSD Response - Session: {session_id}, Response: {response[:100]}...")
@@ -79,7 +84,7 @@ def test_ussd():
         service_code = data.get('serviceCode', '*123#')
         
         # Process request
-        response = ussd_handler.handle_request(session_id, phone_number, text)
+        response = get_ussd_handler().handle_request(session_id, phone_number, text)
         
         return jsonify({
             'success': True,

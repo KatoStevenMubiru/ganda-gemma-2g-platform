@@ -233,6 +233,61 @@ Use the test endpoints to verify functionality:
 - `/api/sms/test` for SMS testing
 - `/admin/test/ai` for AI service testing
 
+## Guide to Testing Your Setup in the Africa's Talking Simulator
+
+Africa's Talking provides a free Sandbox Simulator (under Tools in the dashboard) for testing without real phones or costs. It's ideal for your platform—simulate USSD dialing, SMS sending, and check webhook responses. Based on their help docs (e.g., getting started guides), here's how to test:
+
+### Prerequisites for Simulator Testing
+
+**Sandbox Account**: Log in at https://account.africastalking.com/apps/sandbox (free; use your AT_USERNAME=sandbox and AT_API_KEY from .env).
+
+**Expose Local App**: Use ngrok: `ngrok http 5001` (get public URL like https://abc.ngrok-free.app).
+
+**Configure Callbacks in Sandbox**:
+- **USSD**: Dashboard > USSD > Service Codes > Create Sandbox Channel > Set Callback URL to `https://your-ngrok/api/ussd/`.
+- **SMS**: SMS > Callback URLs > Incoming Messages: `https://your-ngrok/api/sms/`; Delivery Reports: `https://your-ngrok/api/callbacks/delivery`.
+
+**Start Your App**: `source venv/bin/activate && PORT=5001 python main.py &` (ensure Ollama/Redis running: `ollama serve &`, `redis-server &`).
+
+**Model Ready**: Ollama running with ganda-gemma pulled (test: `ollama run ganda-gemma "Test prompt"`).
+
+### Step-by-Step Testing in Simulator
+
+#### Access the Simulator:
+Go to Dashboard > Tools > Simulator (or direct: https://simulator.sandbox.africastalking.com/).
+It's a web-based tool mimicking phone interactions—no real SIM needed.
+
+#### Test USSD:
+1. Select "USSD" tab.
+2. Enter your service code (e.g., *123# from dashboard).
+3. Click "Dial" → Simulator shows initial response (e.g., your main menu: "CON Karibu ku Ganda-Gemma!").
+4. Input menu choices (e.g., "1" for agriculture) → Simulator sends to your callback; app processes (AI via Ollama) and responds (e.g., "CON Londoola ku by'obulimi:").
+5. Test flow: Enter "1*1" (quick topic) → Expect AI response like farming advice.
+6. Verification: Check app logs for sessionId, text parsing; simulator shows "CON"/"END".
+
+#### Test SMS:
+1. Select "SMS" tab.
+2. Set "From" (simulated phone, e.g., +256123456789) and "To" (your shortcode from dashboard).
+3. Send message (e.g., "Emmere ki ezirungi okusimba?") → Simulator sends to callback; app detects "agricultural", queries Ollama, "sends" response back (visible in simulator).
+4. Test delivery: Simulator/logs show status (e.g., "Success"); if failed, check callbacks.
+
+### Troubleshooting in Simulator:
+
+**No Response**: Check ngrok URL active, callbacks set correctly. Test local: `curl -X POST https://your-ngrok/api/ussd/ -d "sessionId=test&text=1"`.
+
+**Errors**: Simulator shows timeouts/failures; logs reveal (e.g., AI error → fallback "Waliwo ensobi").
+
+**Multi-Step**: For USSD, simulate full session (inputs concatenated with *); end with "0" (exit).
+
+**Limits**: Sandbox quotas (e.g., 10 sims/day)—if hit, wait or use production keys.
+
+### Advanced Testing:
+- **Combine**: USSD query → SMS notification (if implemented).
+- **Edge Cases**: Empty text (initial menu), invalid input (fallback), timeouts (app handles with "END").
+- **Monitor**: Use dashboard analytics or your `/admin/` for usage.
+
+This ensures your setup works end-to-end. If issues, share simulator errors/logs!
+
 ## Production Deployment
 
 ### Environment Setup

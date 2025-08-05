@@ -62,12 +62,25 @@ class AIService:
         if api_key:
             headers['Authorization'] = f'Bearer {api_key}'
         
-        payload = {
-            'prompt': full_prompt,
-            'max_tokens': max_length * 2,  # Buffer for formatting
-            'temperature': 0.7,
-            'language': language
-        }
+        # Check if using Ollama API (localhost:11434)
+        if 'localhost:11434' in api_url:
+            payload = {
+                'model': 'llama3.2:1b',  # Fallback model for now
+                'prompt': full_prompt,
+                'stream': False,
+                'options': {
+                    'temperature': 0.7,
+                    'num_predict': max_length * 2
+                }
+            }
+        else:
+            # Standard API format
+            payload = {
+                'prompt': full_prompt,
+                'max_tokens': max_length * 2,  # Buffer for formatting
+                'temperature': 0.7,
+                'language': language
+            }
         
         start_time = time.time()
         
@@ -81,7 +94,13 @@ class AIService:
             response.raise_for_status()
             
             result = response.json()
-            ai_response = result.get('response', result.get('text', result.get('generated_text', '')))
+            
+            # Handle Ollama API response format
+            if 'localhost:11434' in api_url:
+                ai_response = result.get('response', '')
+            else:
+                # Standard API format
+                ai_response = result.get('response', result.get('text', result.get('generated_text', '')))
             
             if not ai_response:
                 return self._fallback_response(language, 'empty_response')

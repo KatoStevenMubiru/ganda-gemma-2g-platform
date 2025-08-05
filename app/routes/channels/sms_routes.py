@@ -2,7 +2,12 @@ from flask import Blueprint, request, jsonify, current_app
 from app.handlers.sms_handler import SMSHandler
 
 sms_bp = Blueprint('sms', __name__)
-sms_handler = SMSHandler()
+
+def get_sms_handler():
+    """Get SMS handler with current app context"""
+    if not hasattr(current_app, '_sms_handler'):
+        current_app._sms_handler = SMSHandler()
+    return current_app._sms_handler
 
 @sms_bp.route('/', methods=['POST'])
 def handle_sms():
@@ -33,7 +38,7 @@ def handle_sms():
         current_app.logger.info(f"SMS Received - From: {phone_number}, Message: '{message[:50]}...', ID: {message_id}")
         
         # Process SMS
-        result = sms_handler.handle_incoming_sms(phone_number, message, message_id)
+        result = get_sms_handler().handle_incoming_sms(phone_number, message, message_id)
         
         # Log processing result
         if result['success']:
@@ -87,7 +92,7 @@ def test_sms():
         message_id = data.get('id', 'test_msg')
         
         # Process SMS
-        result = sms_handler.handle_incoming_sms(phone_number, message, message_id)
+        result = get_sms_handler().handle_incoming_sms(phone_number, message, message_id)
         
         return jsonify({
             'success': True,
@@ -129,7 +134,7 @@ def send_sms():
         message = data['message']
         
         # Send SMS using handler
-        success = sms_handler._send_sms_response(phone_number, message)
+        success = get_sms_handler()._send_sms_response(phone_number, message)
         
         if success:
             return jsonify({
@@ -155,7 +160,7 @@ def sms_health():
     """Health check for SMS service"""
     try:
         # Check SMS service availability
-        sms_available = sms_handler.sms is not None
+        sms_available = get_sms_handler().sms is not None
         redis_status = "connected" if current_app.redis and current_app.redis.ping() else "disconnected"
         
         return jsonify({
